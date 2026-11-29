@@ -410,7 +410,11 @@ for site in $SITES; do
         /*) body="root \"$(root_of "$target")\";
     $slash_html
     $hide
-    location / { try_files \$uri \$uri/ /index.html =404; }" ;;
+    # an address with no file: the site's own 404.html, with a 404 status, when it has one (a static site);
+    # otherwise index.html, so a single-page app routes it. return in an if is the safe use of if
+    error_page 404 /404.html;
+    location / { try_files \$uri \$uri/ @missing; }
+    location @missing { if (-f \$document_root/404.html) { return 404; } try_files /index.html =404; }" ;;
         fastcgi://*)
             hp=${target#fastcgi://}; root=/${hp#*/}; hp=${hp%%/*}
             case $root in /|"/$hp") die "'$site': fastcgi target needs a docroot, e.g. fastcgi://php:9000/var/www" ;; esac

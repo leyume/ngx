@@ -41,7 +41,7 @@ Or use `compose.yml`.
 
 | target | |
 |---|---|
-| `/srv/www` | static files. Unknown paths fall back to `/index.html` (single-page apps), `/dir` redirects to `/dir/`, and dotfiles (`.git`, `.env`, `.DS_Store`) answer 404 |
+| `/srv/www` | static files. Unknown paths get the site's `/404.html` with a 404 status when it has one, otherwise `/index.html` (single-page apps), `/dir` redirects to `/dir/`, and dotfiles (`.git`, `.env`, `.DS_Store`) answer 404 |
 | `app:3000`, `http://app:3000/prefix` | reverse proxy. A `/prefix` goes in front of the whole request path |
 | `https://origin.example.com` | reverse proxy to TLS, certificate verified against the system CAs |
 | `https+insecure://app:8443` | same without verification, for self-signed backends |
