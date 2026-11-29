@@ -3,9 +3,10 @@
 set -eu
 cd "$(dirname "$0")"
 # fixtures: created here because a .git directory can't be committed inside the repo
-rm -rf run; mkdir -p run/www/docs run/www/.git run/php/wp-admin run/ngx
+rm -rf run; mkdir -p run/www/docs run/www/.git run/php/wp-admin run/ngx run/pages
 echo '<p>spa index</p>' > run/www/index.html
 echo '<p>docs index</p>' > run/www/docs/index.html
+echo '<p>pages home</p>' > run/pages/index.html; echo '<p>pages not found</p>' > run/pages/404.html
 echo 'secret' > run/www/.git/config; echo 'SECRET=1' > run/www/.env
 echo '<?php echo "php ok ", $_SERVER["REQUEST_URI"], " pi=", $_SERVER["PATH_INFO"] ?? "";' > run/php/index.php
 echo '<?php echo "admin";' > run/php/wp-admin/index.php
@@ -56,6 +57,10 @@ sleep 2
 r curl -sf --cacert /var/cache/nginx/acme/local/ca.crt --resolve local.test:443:127.0.0.1 https://local.test/ | grep -q '^Hostname:'; ok "local CA"
 get spa.test /deep/link | grep -q 'spa index';                                 ok "spa fallback"
 [ "$(code spa.test /.git/config)" = 404 ] && [ "$(code spa.test /.env)" = 404 ]; ok "dotfiles hidden"
+# a static site with a 404.html: unknown paths get it, with a 404 status, instead of the home page
+[ "$(code pages.test /wp-admin/)" = 404 ];                                     ok "unknown path on a site with a 404.html: 404 status"
+r curl -sk --resolve pages.test:443:127.0.0.1 https://pages.test/wp-admin/ | grep -q 'pages not found'; ok "...with the site's own 404 page"
+get pages.test / | grep -q 'pages home';                                       ok "site with a 404 page still serves its pages"
 r curl -skI --resolve spa.test:443:127.0.0.1 https://spa.test/docs | grep -qi '^location: /docs/'; ok "dir redirect"
 get spa.test /docs/ | grep -q 'docs index';                                    ok "dir index"
 get php.test /index.php/extra | grep -q 'php ok /index.php/extra pi=/extra';   ok "php + path info"

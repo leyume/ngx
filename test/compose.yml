@@ -27,7 +27,7 @@ services:
         local.test=app:80 spa.test=/srv/www php.test=fastcgi://php:9000/srv/php
         paths.test=app:80 paths.test/exact=app2:80 paths.test/pre/*=http://app2:80/v1/
         verify.test=https://pebble:14000 insecure.test=https+insecure://pebble:14000
-        hosts.test=hostsonly.internal:80 spaced.test=/srv/my%20www mixed.example,mixed.test=app:80
+        hosts.test=hostsonly.internal:80 spaced.test=/srv/my%20www pages.test=/srv/pages mixed.example,mixed.test=app:80
       ACME_URL: https://pebble:14000/dir
       ACME_CA: /pebble.minica.pem
       ACME_EMAIL: admin@site.example
@@ -39,6 +39,7 @@ services:
       - { type: bind, source: ./run/www, target: /srv/my www, read_only: true }
       - ./dns_challtest.sh:/opt/acme.sh/dnsapi/dns_challtest.sh:ro
       - ./run/www:/srv/www:ro
+      - ./run/pages:/srv/pages:ro
       - ./run/php:/srv/php:ro
       - ./run/ngx:/etc/ngx
     healthcheck: { interval: 1h }  # the test runs --health itself, at the moments it needs
